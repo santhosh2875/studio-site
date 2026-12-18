@@ -14,6 +14,16 @@
     vids.forEach(v => io.observe(v));
   }
 
+  // clip covers: fetched only when the clip comes near the screen, so a page does not pay for clips nobody reaches
+  const covers = document.querySelectorAll("video[data-poster]");
+  if (covers.length) {
+    const set = v => { v.poster = v.dataset.poster; v.removeAttribute("data-poster"); };
+    if ("IntersectionObserver" in window) {
+      const po = new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { set(e.target); o.unobserve(e.target); } }), { rootMargin: "500px" });
+      covers.forEach(v => po.observe(v));
+    } else covers.forEach(set);
+  }
+
   // planner: three taps -> one prefilled message
   document.querySelectorAll("[data-quiz]").forEach(form => {
     const steps = [...form.querySelectorAll(".q-step")], done = form.querySelector(".q-done");
