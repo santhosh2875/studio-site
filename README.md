@@ -42,3 +42,13 @@ Every page uses the same look. One builder, `tools/studio/build.py`, writes all 
 - Logo: the SK monogram from `brand/`. The header and footer use the inline copy `tools/studio/brand_inline.svg` (S and name take the text colour, K is amber); `assets/mark.svg` is the round tab icon and `assets/icon-180.png` the phone home-screen icon. Rebuild all of them with `tools/brand/make_logo.py`.
 - Page change: a cream panel with the name comes down, then lifts off the new page (`.wipe`, in site.js).
 - In `works.json`, `"hide": true` keeps a work off the whole site (Saltmarsh) and `"globe": false` keeps it off the globe and wall (Marea, Zariya). After changing these run `make_atlas.py`, then `build.py`.
+
+## Publishing
+
+Live at https://builtbysanthosh.pages.dev (Cloudflare Pages project `builtbysanthosh`). From the project folder:
+
+1. `python -I -X utf8 tools/studio/build.py` writes every page, plus `_headers`, `robots.txt` and `sitemap.xml`.
+2. `python -I -X utf8 tools/studio/check_site.py` checks links, tags, alt text and names that must not be on the site, and prints page weights.
+3. `python -I -X utf8 tools/studio/deploy_cloudflare.py` uploads the site (needs Wrangler, signed in). It leaves out `works.json`, this README, the JPEG copies of the globe pictures and the pictures of hidden works.
+
+Speed notes: the globe pictures are WebP and carry the script's version (`?v=`), so bump `V` in build.py after `make_atlas.py`. Files under `/assets/` are cached for a week. On pages other than home the globe loads only when the ending is near. Clip covers load only when a clip is near the screen.
