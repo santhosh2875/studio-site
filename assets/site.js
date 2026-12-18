@@ -28,8 +28,8 @@
     });
     function finish() {
       steps.forEach(s => s.hidden = true); done.hidden = false;
-      const text = `Hi Santhosh, I'd like a website.\n- For: ${answers[0]}\n- Size: ${answers[1]}\n- When: ${answers[2]}`;
-      form.querySelector(".q-sum").textContent = `${answers[0]} · ${answers[1]} · ${answers[2]}`;
+      const text = "Hi, I'd like to start a project.\n" + steps.map((st, k) => `- ${st.dataset.k || "Q" + (k + 1)}: ${answers[k]}`).join("\n");
+      form.querySelector(".q-sum").textContent = answers.join(" \u00b7 ");
       const send = form.querySelector(".q-send"), S = window.STUDIO || {};
       if (S.wa) send.href = `https://wa.me/${S.wa}?text=${encodeURIComponent(text)}`;
       else {
@@ -44,7 +44,7 @@
   });
 })();
 
-// Page change, as in the reference: leaving, a light panel comes down from the top with a slanted edge (0.9 s);
+// Page change: leaving, a light panel with the name comes down from the top with a slanted edge (0.9 s);
 // arriving, the new page rises up from the bottom under the same slanted edge.
 (() => {
   const WIPE = 900, el = document.querySelector(".wipe"); if (!el) return;
@@ -83,7 +83,7 @@
   window.studioGo = go;
   document.addEventListener("click", e => {
     const a = e.target.closest?.("a[href]");
-    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === "_blank" || a.hasAttribute("download")) return;
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === "_blank" || a.hasAttribute("download") || (a.hasAttribute("data-showroom") && window.world)) return;
     const url = new URL(a.href, location.href);
     if (url.origin !== location.origin || /\.(pdf|jpg|png|mp4|zip)$/i.test(url.pathname)) return;
     if (url.pathname === location.pathname && url.search === location.search) return;   // same page (hash links)
@@ -91,3 +91,35 @@
   });
   addEventListener("pageshow", e => { if (e.persisted) { leaving = false; el.classList.remove("on"); el.style.clipPath = ""; document.documentElement.classList.remove("wipe-hdr"); } });
 })();
+
+// Pages that end with the globe but do not start with it: load the globe late (when the ending is near, when a Showroom
+// link is about to be used, or once the page is idle), so it costs nothing while the page opens.
+(() => {
+  const host = document.querySelector("[data-world][data-lazy]"); if (!host) return;
+  let asked = false;
+  const load = () => { if (asked) return; asked = true; const s = document.createElement("script"); s.src = host.dataset.lazy; document.head.append(s); };
+  const foot = document.querySelector("[data-globe-foot]");
+  if (foot && "IntersectionObserver" in window) new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: "200% 0px" }).observe(foot);
+  else load();
+  const near = e => { if (e.target.closest?.("[data-showroom]")) load(); };
+  document.addEventListener("pointerover", near, { passive: true }); document.addEventListener("touchstart", near, { passive: true });
+  // on a big screen with no data saving, fetch it once the page is idle, so the Showroom opens at once
+  addEventListener("load", () => { if (innerWidth > 900 && !navigator.connection?.saveData) setTimeout(load, 2500); });
+  // a Showroom link clicked before the globe is ready: wait for it, then open the wall the usual way
+  document.addEventListener("click", e => {
+    const a = e.target.closest?.("[data-showroom]"); if (!a || window.world || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); load(); const t0 = performance.now();
+    const wait = () => {
+      const w = window.world, late = performance.now() - t0 > 6000;
+      if (w) { if (w.mode !== "intro" || w.enter() || late) return; setTimeout(wait, 150); }
+      else if (late) location.href = a.href; else setTimeout(wait, 120);
+    };
+    wait();
+  }, true);
+})();
+
+// "Back to top" in the footer
+document.addEventListener("click", e => {
+  if (!e.target.closest?.("[data-top]")) return;
+  e.preventDefault(); scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});

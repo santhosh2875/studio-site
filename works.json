@@ -1,10 +1,11 @@
 {
   "site": {
-    "name": "Built by Santhosh",
+    "name": "Santhosh",
     "handle": "builtby.santhosh",
-    "whatsapp": "",
+    "whatsapp": "919361057933",
     "built_total": 41,
-    "url": "https://builtbysanthosh.pages.dev"
+    "url": "https://builtbysanthosh.pages.dev",
+    "email": "santhoshkumarbsk2875@gmail.com"
   },
   "bands": {
     "realestate": "Real estate",
@@ -14,151 +15,483 @@
     "lab": "Lab"
   },
   "works": [
-    {"slug": "saltmarsh", "name": "Saltmarsh", "band": "realestate", "featured": 1,
-     "kind": "Twin-tower homes", "place": "By the sea",
-     "line": "Two curved towers joined by a glass crown. Turn the building, pick a floor on it, step into the home.",
-     "points": ["Drag to turn the whole building, then click any floor right on it", "A lift view shows the sea from the floor you chose", "A 360 show home you can walk through, room to room"],
-     "tools": ["AI pictures and orbit clips", "360 viewer", "Hand-written code"],
-     "live": "https://santhosh2875.github.io/saltmarsh-towers/", "local": "http://localhost:5208/"},
-    {"slug": "ondine", "name": "Ondine", "band": "realestate", "featured": 1,
-     "kind": "Lakeside tower", "place": "Alpine lake",
-     "line": "Thirty-four floors on the shore of an alpine lake. Hover a block, fly in, turn the room.",
-     "points": ["Hover the tower to light up each block of floors", "A fly-in clip carries you from the lake to your floor", "Cut-away floor plans with pins, and a room you can turn"],
-     "tools": ["AI pictures and fly-in clips", "Hand-written code"],
-     "local": "http://localhost:5217/", "clip": ["showcase/ondine/ondine-lakefront-wide-site.mp4", 0, 10]},
-    {"slug": "sunline", "name": "Sunline", "band": "realestate", "featured": 1,
-     "kind": "Two villas", "place": "Mallorca cove",
-     "line": "A sunrise villa and a sunset villa above one cove. Drag the sun and watch the light move across both.",
-     "points": ["Drag the sun from morning to night across the whole scene", "Fly from the aerial view into either villa", "Every room opens as a card you can look around"],
-     "tools": ["AI pictures", "Hand-written code"],
-     "local": "http://localhost:5216/", "clip": ["showcase/sunline/sunline-alba-wide-site.mp4", 0, 10]},
-    {"slug": "nimbus", "name": "Nimbus 38", "band": "realestate",
-     "kind": "Tower of homes", "place": "Gurugram",
-     "line": "Twenty floors of homes. Point at the tower to pick a floor and see which homes are free.",
-     "points": ["Point at the tower to choose a floor", "Free and sold homes shown at a glance", "Walk through each home"],
-     "tools": ["AI pictures", "Hand-written code"],
-     "live": "https://santhosh2875.github.io/nimbus-tower/", "local": "http://localhost:5190/"},
-    {"slug": "elara", "name": "Elara", "band": "realestate",
-     "kind": "Three seafront towers", "place": "Mumbai",
-     "line": "Three towers linked by a sky pool. Choose your view first, then find the floor that has it.",
-     "points": ["Start from the view you want: clouds, sea or terrace", "Find the floors that face it", "Book a viewing in two steps"],
-     "tools": ["AI pictures and clips", "Hand-written code"],
-     "live": "https://santhosh2875.github.io/elara-residences/", "local": "http://localhost:5181/", "clip": ["elara-residences/assets/views/01-clouds.mp4", 0, 4]},
-    {"slug": "serein", "name": "Serein", "band": "realestate",
-     "kind": "Private hill houses", "place": "In the hills",
-     "line": "Five cedar, stone and glass houses that are hard to reach. Each one gets its own page and story.",
-     "points": ["A quiet, editorial list of five houses", "Every house has its own page", "Made for buyers who never see an advert"],
-     "tools": ["AI pictures", "Hand-written code"],
-     "live": "https://santhosh2875.github.io/serein-houses/", "local": "http://localhost:5185/"},
-    {"slug": "tamarind", "name": "Tamarind Bay", "band": "realestate",
-     "kind": "Five-villa resort", "place": "South Goa",
-     "line": "Five villas around a private bay. Pick a villa on the picture of the bay and walk its rooms.",
-     "points": ["Pins on the aerial picture of the bay", "Open any villa and walk through its rooms", "Prices and seasons at a glance"],
-     "tools": ["AI pictures", "Hand-written code"],
-     "live": "https://santhosh2875.github.io/tamarind-bay/", "local": "http://localhost:5191/"},
-    {"slug": "ascent", "name": "Ascent", "band": "realestate",
-     "kind": "Tower that builds itself", "place": "By the sea",
-     "line": "Scroll and watch a forty-floor tower build itself, with every floor playing a note.",
-     "points": ["The tower rises floor by floor as you scroll", "Sound that follows the build", "Then pick your floor and see its view"],
-     "tools": ["Real-time 3D", "Hand-written code"],
-     "live": "https://santhosh2875.github.io/ascent/"},
-    {"slug": "marea", "name": "Marea", "band": "realestate",
-     "kind": "Tower by the sea", "place": "Seafront",
-     "line": "Choose a floor, fly in through the glass and walk through the rooms.",
-     "points": ["Pick a level on the tower", "Fly in through the window", "Walk room to room"],
-     "tools": ["AI pictures and clips", "Hand-written code"],
-     "local": "http://localhost:5179/"},
-    {"slug": "halcyon", "name": "Halcyon", "band": "realestate",
-     "kind": "Charter yacht", "place": "62 metres",
-     "line": "Four decks, six cabins, a crew of fifteen. Choose a deck, open its plan, walk every room.",
-     "points": ["Pick a deck on the side view of the yacht", "Deck plans that open room by room", "Charter details without a brochure"],
-     "tools": ["AI pictures", "Hand-written code"],
-     "live": "https://santhosh2875.github.io/halcyon-yacht/", "local": "http://localhost:5189/"},
-
-    {"slug": "verelle", "name": "Maison Verelle", "band": "luxury", "featured": 0,
-     "kind": "Perfume house", "place": "Five scents",
-     "line": "One bottle, five worlds. Each scent changes the whole site: its colour, its weather, its mood.",
-     "points": ["Five fragrance worlds with their own colour and haze", "A scent quiz that picks one for you", "Bag and gift sets"],
-     "tools": ["AI pictures", "Hand-written code"],
-     "local": "http://localhost:5206/"},
-    {"slug": "aurelle", "name": "Aurelle", "band": "luxury",
-     "kind": "Emerald ring", "place": "Jaipur workshop",
-     "line": "An oval emerald held by six gold leaves. See how it is made, then choose your metal and size.",
-     "points": ["A slow film of the ring as the hero", "How it is made, step by step", "Choose the metal and size"],
-     "tools": ["AI pictures and clips", "Hand-written code"],
-     "local": "http://localhost:5184/", "clip": ["aurelle-jewellery/assets/hero/hero-1.mp4", 0, 8]},
-    {"slug": "vael", "name": "Vael", "band": "luxury",
-     "kind": "Watch", "place": "The Caldera",
-     "line": "A watch with a case like cooled lava. Scroll to move around it, then choose your dial.",
-     "points": ["Scrolling moves the camera around the watch", "The lava story told in short films", "Pick your dial"],
-     "tools": ["AI pictures and clips", "Hand-written code"],
-     "local": "http://localhost:5183/", "clip": ["vael-watches/assets/clips/clip-a.mp4", 0, 5]},
-    {"slug": "velour", "name": "Velour", "band": "luxury",
-     "kind": "Lipstick", "place": "Eight shades",
-     "line": "Velvet matte lipstick in eight shades, with a real-time 3D tube you can turn.",
-     "points": ["A 3D lipstick you can turn and open", "Shades shown on different skin tones", "Bag and checkout"],
-     "tools": ["Real-time 3D", "AI pictures", "Hand-written code"],
-     "local": "http://localhost:5174/"},
-    {"slug": "zariya", "name": "Zariya", "band": "luxury",
-     "kind": "Silk sarees", "place": "Kanchipuram",
-     "line": "Handwoven silk sarees with real gold thread, told as slowly as they are woven.",
-     "points": ["A cinematic opening on the loom", "The craft, motif by motif", "The collection, saree by saree"],
-     "tools": ["AI pictures and clips", "Hand-written code"],
-     "local": "http://localhost:5173/"},
-    {"slug": "arka", "name": "Arka Motorworks", "band": "luxury",
-     "kind": "One-off cars", "place": "Mumbai",
-     "line": "Twelve cars a year, each for one owner. Scroll to step inside one, then start your own build.",
-     "points": ["Scroll to step into the garage", "How a build works, start to finish", "Start your own build"],
-     "tools": ["AI pictures", "Hand-written code"],
-     "local": "http://localhost:5194/"},
-    {"slug": "vimana", "name": "Vimana Cabins", "band": "luxury",
-     "kind": "Private jet cabins", "place": "Bengaluru",
-     "line": "Eight aircraft a year. Scroll to step aboard, see how a cabin is made, plan your own.",
-     "points": ["Scroll to walk up the steps and aboard", "How a cabin is designed and fitted", "Plan your own cabin"],
-     "tools": ["AI pictures", "Hand-written code"],
-     "local": "http://localhost:5195/"},
-    {"slug": "tez", "name": "Tez Rigs", "band": "luxury",
-     "kind": "Custom PCs", "place": "Hyderabad",
-     "line": "Hand-built gaming and creator PCs. Scroll to go inside one, then spec your own rig.",
-     "points": ["Scroll to fly inside the case", "How every rig is built and tested", "Spec your own rig"],
-     "tools": ["AI pictures", "Hand-written code"],
-     "local": "http://localhost:5196/"},
-
-    {"slug": "tavola", "name": "Tavola Kitchens", "band": "interiors",
-     "kind": "Walnut kitchens", "place": "Bengaluru",
-     "line": "From a bare room on Monday to dinner in five weeks. Scroll and watch one kitchen go in.",
-     "points": ["Scroll through a five-week build, week by week", "A fixed price before work starts", "Book a free visit"],
-     "tools": ["AI pictures", "Hand-written code"],
-     "local": "http://localhost:5186/"},
-    {"slug": "atrio", "name": "Atrio Interiors", "band": "interiors",
-     "kind": "Living rooms", "place": "Mumbai",
-     "line": "An empty hall on Monday, movie night in five weeks. Scroll and watch the room fill up.",
-     "points": ["Scroll through the room filling up", "See every piece before it is ordered", "Book a free visit"],
-     "tools": ["AI pictures", "Hand-written code"],
-     "local": "http://localhost:5188/"},
-    {"slug": "tapio", "name": "Tapio", "band": "food",
-     "kind": "Bubble tea", "place": "Four flavours",
-     "line": "Each flavour takes the whole screen, with the cup floating in front of a giant word.",
-     "points": ["Pictures cut into layers so every piece floats", "Flavours slide in as one block", "Build your cup, add to cart"],
-     "tools": ["AI pictures", "Layer cutting in code", "Hand-written code"],
-     "local": "http://localhost:5207/"},
-    {"slug": "fizzo", "name": "Fizzo", "band": "food",
-     "kind": "Fruit soda", "place": "Nine flavours",
-     "line": "Spin the cans, pick a flavour, build a box of three.",
-     "points": ["Cans you can spin", "Nine flavours, nine colours", "Build a box of three"],
-     "tools": ["AI pictures", "Hand-written code"],
-     "local": "http://localhost:5197/"},
-    {"slug": "golgol", "name": "Golgol", "band": "food",
-     "kind": "Stacked chips", "place": "Nine flavours",
-     "line": "Spin the turntable, pop a lid, stack a tower of chips.",
-     "points": ["A turntable of tubes", "Pop a lid, stack a tower", "Build a pack of three"],
-     "tools": ["Hand-written code"],
-     "local": "http://localhost:5201/"},
-    {"slug": "lumen", "name": "Lumen Stadium", "band": "lab",
-     "kind": "Seat booking", "place": "Stadium",
-     "line": "Fly into the stadium, pick a stand, a block and a seat, and see the pitch from it.",
-     "points": ["Fly in from the city at night", "Stand, block, then seat", "See the pitch from your seat before you book"],
-     "tools": ["AI pictures and clips", "Hand-written code"],
-     "live": "https://santhosh2875.github.io/lumen-stadium/", "local": "http://localhost:5205/", "clip": ["lumen-stadium/assets/stadium/intro.mp4", 0, 5]}
+    {
+      "slug": "saltmarsh",
+      "name": "Saltmarsh",
+      "band": "realestate",
+      "featured": 1,
+      "kind": "Twin-tower homes",
+      "place": "By the sea",
+      "line": "Two curved towers joined by a glass crown. Turn the building, pick a floor on it, step into the home.",
+      "points": [
+        "Drag to turn the whole building, then click any floor right on it",
+        "A lift view shows the sea from the floor you chose",
+        "A 360 show home you can walk through, room to room"
+      ],
+      "tools": [
+        "AI pictures and orbit clips",
+        "360 viewer",
+        "Hand-written code"
+      ],
+      "live": "https://santhosh2875.github.io/saltmarsh-towers/",
+      "local": "http://localhost:5208/",
+      "hide": true
+    },
+    {
+      "slug": "ondine",
+      "name": "Ondine",
+      "band": "realestate",
+      "featured": 1,
+      "kind": "Lakeside tower",
+      "place": "Alpine lake",
+      "line": "Thirty-four floors on the shore of an alpine lake. Hover a block, fly in, turn the room.",
+      "points": [
+        "Hover the tower to light up each block of floors",
+        "A fly-in clip carries you from the lake to your floor",
+        "Cut-away floor plans with pins, and a room you can turn"
+      ],
+      "tools": [
+        "AI pictures and fly-in clips",
+        "Hand-written code"
+      ],
+      "local": "http://localhost:5217/",
+      "clip": [
+        "showcase/ondine/ondine-lakefront-wide-site.mp4",
+        0,
+        10
+      ]
+    },
+    {
+      "slug": "sunline",
+      "name": "Sunline",
+      "band": "realestate",
+      "featured": 1,
+      "kind": "Two villas",
+      "place": "Mallorca cove",
+      "line": "A sunrise villa and a sunset villa above one cove. Drag the sun and watch the light move across both.",
+      "points": [
+        "Drag the sun from morning to night across the whole scene",
+        "Fly from the aerial view into either villa",
+        "Every room opens as a card you can look around"
+      ],
+      "tools": [
+        "AI pictures",
+        "Hand-written code"
+      ],
+      "local": "http://localhost:5216/",
+      "clip": [
+        "showcase/sunline/sunline-alba-wide-site.mp4",
+        0,
+        10
+      ]
+    },
+    {
+      "slug": "nimbus",
+      "name": "Nimbus 38",
+      "band": "realestate",
+      "kind": "Tower of homes",
+      "place": "Gurugram",
+      "line": "Twenty floors of homes. Point at the tower to pick a floor and see which homes are free.",
+      "points": [
+        "Point at the tower to choose a floor",
+        "Free and sold homes shown at a glance",
+        "Walk through each home"
+      ],
+      "tools": [
+        "AI pictures",
+        "Hand-written code"
+      ],
+      "live": "https://santhosh2875.github.io/nimbus-tower/",
+      "local": "http://localhost:5190/"
+    },
+    {
+      "slug": "elara",
+      "name": "Elara",
+      "band": "realestate",
+      "kind": "Three seafront towers",
+      "place": "Mumbai",
+      "line": "Three towers linked by a sky pool. Choose your view first, then find the floor that has it.",
+      "points": [
+        "Start from the view you want: clouds, sea or terrace",
+        "Find the floors that face it",
+        "Book a viewing in two steps"
+      ],
+      "tools": [
+        "AI pictures and clips",
+        "Hand-written code"
+      ],
+      "live": "https://santhosh2875.github.io/elara-residences/",
+      "local": "http://localhost:5181/",
+      "clip": [
+        "elara-residences/assets/views/01-clouds.mp4",
+        0,
+        4
+      ]
+    },
+    {
+      "slug": "serein",
+      "name": "Serein",
+      "band": "realestate",
+      "kind": "Private hill houses",
+      "place": "In the hills",
+      "line": "Five cedar, stone and glass houses that are hard to reach. Each one gets its own page and story.",
+      "points": [
+        "A quiet, editorial list of five houses",
+        "Every house has its own page",
+        "Made for buyers who never see an advert"
+      ],
+      "tools": [
+        "AI pictures",
+        "Hand-written code"
+      ],
+      "live": "https://santhosh2875.github.io/serein-houses/",
+      "local": "http://localhost:5185/"
+    },
+    {
+      "slug": "tamarind",
+      "name": "Tamarind Bay",
+      "band": "realestate",
+      "kind": "Five-villa resort",
+      "place": "South Goa",
+      "line": "Five villas around a private bay. Pick a villa on the picture of the bay and walk its rooms.",
+      "points": [
+        "Pins on the aerial picture of the bay",
+        "Open any villa and walk through its rooms",
+        "Prices and seasons at a glance"
+      ],
+      "tools": [
+        "AI pictures",
+        "Hand-written code"
+      ],
+      "live": "https://santhosh2875.github.io/tamarind-bay/",
+      "local": "http://localhost:5191/"
+    },
+    {
+      "slug": "ascent",
+      "name": "Ascent",
+      "band": "realestate",
+      "kind": "Tower that builds itself",
+      "place": "By the sea",
+      "line": "Scroll and watch a forty-floor tower build itself, with every floor playing a note.",
+      "points": [
+        "The tower rises floor by floor as you scroll",
+        "Sound that follows the build",
+        "Then pick your floor and see its view"
+      ],
+      "tools": [
+        "Real-time 3D",
+        "Hand-written code"
+      ],
+      "live": "https://santhosh2875.github.io/ascent/"
+    },
+    {
+      "slug": "marea",
+      "name": "Marea",
+      "band": "realestate",
+      "kind": "Tower by the sea",
+      "place": "Seafront",
+      "line": "Choose a floor, fly in through the glass and walk through the rooms.",
+      "points": [
+        "Pick a level on the tower",
+        "Fly in through the window",
+        "Walk room to room"
+      ],
+      "tools": [
+        "AI pictures and clips",
+        "Hand-written code"
+      ],
+      "local": "http://localhost:5179/",
+      "globe": false
+    },
+    {
+      "slug": "halcyon",
+      "name": "Halcyon",
+      "band": "realestate",
+      "kind": "Charter yacht",
+      "place": "62 metres",
+      "line": "Four decks, six cabins, a crew of fifteen. Choose a deck, open its plan, walk every room.",
+      "points": [
+        "Pick a deck on the side view of the yacht",
+        "Deck plans that open room by room",
+        "Charter details without a brochure"
+      ],
+      "tools": [
+        "AI pictures",
+        "Hand-written code"
+      ],
+      "live": "https://santhosh2875.github.io/halcyon-yacht/",
+      "local": "http://localhost:5189/"
+    },
+    {
+      "slug": "verelle",
+      "name": "Maison Verelle",
+      "band": "luxury",
+      "featured": 0,
+      "kind": "Perfume house",
+      "place": "Five scents",
+      "line": "One bottle, five worlds. Each scent changes the whole site: its colour, its weather, its mood.",
+      "points": [
+        "Five fragrance worlds with their own colour and haze",
+        "A scent quiz that picks one for you",
+        "Bag and gift sets"
+      ],
+      "tools": [
+        "AI pictures",
+        "Hand-written code"
+      ],
+      "local": "http://localhost:5206/"
+    },
+    {
+      "slug": "aurelle",
+      "name": "Aurelle",
+      "band": "luxury",
+      "kind": "Emerald ring",
+      "place": "Jaipur workshop",
+      "line": "An oval emerald held by six gold leaves. See how it is made, then choose your metal and size.",
+      "points": [
+        "A slow film of the ring as the hero",
+        "How it is made, step by step",
+        "Choose the metal and size"
+      ],
+      "tools": [
+        "AI pictures and clips",
+        "Hand-written code"
+      ],
+      "local": "http://localhost:5184/",
+      "clip": [
+        "aurelle-jewellery/assets/hero/hero-1.mp4",
+        0,
+        8
+      ]
+    },
+    {
+      "slug": "vael",
+      "name": "Vael",
+      "band": "luxury",
+      "kind": "Watch",
+      "place": "The Caldera",
+      "line": "A watch with a case like cooled lava. Scroll to move around it, then choose your dial.",
+      "points": [
+        "Scrolling moves the camera around the watch",
+        "The lava story told in short films",
+        "Pick your dial"
+      ],
+      "tools": [
+        "AI pictures and clips",
+        "Hand-written code"
+      ],
+      "local": "http://localhost:5183/",
+      "clip": [
+        "vael-watches/assets/clips/clip-a.mp4",
+        0,
+        5
+      ]
+    },
+    {
+      "slug": "velour",
+      "name": "Velour",
+      "band": "luxury",
+      "kind": "Lipstick",
+      "place": "Eight shades",
+      "line": "Velvet matte lipstick in eight shades, with a real-time 3D tube you can turn.",
+      "points": [
+        "A 3D lipstick you can turn and open",
+        "Shades shown on different skin tones",
+        "Bag and checkout"
+      ],
+      "tools": [
+        "Real-time 3D",
+        "AI pictures",
+        "Hand-written code"
+      ],
+      "local": "http://localhost:5174/"
+    },
+    {
+      "slug": "zariya",
+      "name": "Zariya",
+      "band": "luxury",
+      "kind": "Silk sarees",
+      "place": "Kanchipuram",
+      "line": "Handwoven silk sarees with real gold thread, told as slowly as they are woven.",
+      "points": [
+        "A cinematic opening on the loom",
+        "The craft, motif by motif",
+        "The collection, saree by saree"
+      ],
+      "tools": [
+        "AI pictures and clips",
+        "Hand-written code"
+      ],
+      "local": "http://localhost:5173/",
+      "globe": false
+    },
+    {
+      "slug": "arka",
+      "name": "Arka Motorworks",
+      "band": "luxury",
+      "kind": "One-off cars",
+      "place": "Mumbai",
+      "line": "Twelve cars a year, each for one owner. Scroll to step inside one, then start your own build.",
+      "points": [
+        "Scroll to step into the garage",
+        "How a build works, start to finish",
+        "Start your own build"
+      ],
+      "tools": [
+        "AI pictures",
+        "Hand-written code"
+      ],
+      "local": "http://localhost:5194/"
+    },
+    {
+      "slug": "vimana",
+      "name": "Vimana Cabins",
+      "band": "luxury",
+      "kind": "Private jet cabins",
+      "place": "Bengaluru",
+      "line": "Eight aircraft a year. Scroll to step aboard, see how a cabin is made, plan your own.",
+      "points": [
+        "Scroll to walk up the steps and aboard",
+        "How a cabin is designed and fitted",
+        "Plan your own cabin"
+      ],
+      "tools": [
+        "AI pictures",
+        "Hand-written code"
+      ],
+      "local": "http://localhost:5195/"
+    },
+    {
+      "slug": "tez",
+      "name": "Tez Rigs",
+      "band": "luxury",
+      "kind": "Custom PCs",
+      "place": "Hyderabad",
+      "line": "Hand-built gaming and creator PCs. Scroll to go inside one, then spec your own rig.",
+      "points": [
+        "Scroll to fly inside the case",
+        "How every rig is built and tested",
+        "Spec your own rig"
+      ],
+      "tools": [
+        "AI pictures",
+        "Hand-written code"
+      ],
+      "local": "http://localhost:5196/"
+    },
+    {
+      "slug": "tavola",
+      "name": "Tavola Kitchens",
+      "band": "interiors",
+      "kind": "Walnut kitchens",
+      "place": "Bengaluru",
+      "line": "From a bare room on Monday to dinner in five weeks. Scroll and watch one kitchen go in.",
+      "points": [
+        "Scroll through a five-week build, week by week",
+        "A fixed price before work starts",
+        "Book a free visit"
+      ],
+      "tools": [
+        "AI pictures",
+        "Hand-written code"
+      ],
+      "local": "http://localhost:5186/"
+    },
+    {
+      "slug": "atrio",
+      "name": "Atrio Interiors",
+      "band": "interiors",
+      "kind": "Living rooms",
+      "place": "Mumbai",
+      "line": "An empty hall on Monday, movie night in five weeks. Scroll and watch the room fill up.",
+      "points": [
+        "Scroll through the room filling up",
+        "See every piece before it is ordered",
+        "Book a free visit"
+      ],
+      "tools": [
+        "AI pictures",
+        "Hand-written code"
+      ],
+      "local": "http://localhost:5188/"
+    },
+    {
+      "slug": "tapio",
+      "name": "Tapio",
+      "band": "food",
+      "kind": "Bubble tea",
+      "place": "Four flavours",
+      "line": "Each flavour takes the whole screen, with the cup floating in front of a giant word.",
+      "points": [
+        "Pictures cut into layers so every piece floats",
+        "Flavours slide in as one block",
+        "Build your cup, add to cart"
+      ],
+      "tools": [
+        "AI pictures",
+        "Layer cutting in code",
+        "Hand-written code"
+      ],
+      "local": "http://localhost:5207/"
+    },
+    {
+      "slug": "fizzo",
+      "name": "Fizzo",
+      "band": "food",
+      "kind": "Fruit soda",
+      "place": "Nine flavours",
+      "line": "Spin the cans, pick a flavour, build a box of three.",
+      "points": [
+        "Cans you can spin",
+        "Nine flavours, nine colours",
+        "Build a box of three"
+      ],
+      "tools": [
+        "AI pictures",
+        "Hand-written code"
+      ],
+      "local": "http://localhost:5197/"
+    },
+    {
+      "slug": "golgol",
+      "name": "Golgol",
+      "band": "food",
+      "kind": "Stacked chips",
+      "place": "Nine flavours",
+      "line": "Spin the turntable, pop a lid, stack a tower of chips.",
+      "points": [
+        "A turntable of tubes",
+        "Pop a lid, stack a tower",
+        "Build a pack of three"
+      ],
+      "tools": [
+        "Hand-written code"
+      ],
+      "local": "http://localhost:5201/"
+    },
+    {
+      "slug": "lumen",
+      "name": "Lumen Stadium",
+      "band": "lab",
+      "kind": "Seat booking",
+      "place": "Stadium",
+      "line": "Fly into the stadium, pick a stand, a block and a seat, and see the pitch from it.",
+      "points": [
+        "Fly in from the city at night",
+        "Stand, block, then seat",
+        "See the pitch from your seat before you book"
+      ],
+      "tools": [
+        "AI pictures and clips",
+        "Hand-written code"
+      ],
+      "live": "https://santhosh2875.github.io/lumen-stadium/",
+      "local": "http://localhost:5205/",
+      "clip": [
+        "lumen-stadium/assets/stadium/intro.mp4",
+        0,
+        5
+      ]
+    }
   ]
 }

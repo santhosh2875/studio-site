@@ -8,12 +8,16 @@
 //    and the wall bends into a curve when it moves fast and springs back flat.
 //  - Exit (ours): the zoom played backwards, back to the turning globe.
 // One WebGL2 draw per tile copy; cards are instanced quads bent in the vertex shader.
+const WORLD_V = (document.currentScript?.src.match(/\?v=\w+/) || [""])[0];   // the version this script was loaded with
 (async () => {
   const host = document.querySelector("[data-world]"); if (!host) return;
   const canvas = host.querySelector("canvas");
   const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: true });
   if (!gl) { host.classList.add("no-gl"); return; }
   const HOME = host.dataset.world === "globe";
+  // data-flow: the globe is the top of a page that scrolls on. It rises a little as the page covers it, and rises again behind the footer.
+  const FLOW = host.hasAttribute("data-flow"), foot = document.querySelector("[data-globe-foot]");
+  const FOOT_ONLY = host.hasAttribute("data-foot-only"), gap = foot?.querySelector(".foot2-globe");   // foot-only: a page that ends with the globe but does not start with it
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const Q = window.QUICK || {};
   const BANDS = ["realestate", "luxury", "interiors", "food", "lab"];
@@ -22,7 +26,7 @@
   const intro = $(".world-intro"), enterBtn = $("[data-enter]"), xyEl = $(".world-xy");
 
   // ---------- reference numbers ----------
-  const INTRO_RISE = 600 + (document.documentElement.classList.contains("wipe-in") ? 240 : 0), INTRO_RISE_D = 1600, INTRO_ZOOM = 2000, EXIT_ZOOM = 1600;
+  const INTRO_RISE = 600 + (document.documentElement.classList.contains("wipe-in") ? 240 : 0), INTRO_RISE_D = 1600, INTRO_ZOOM = 2000, EXIT_ZOOM = 2000;
   const INTRO_TURN = .05, INTRO_WHIRL = .55, INTRO_LEAN = .3, INTRO_SM = .2;
   const BEND_MAX = .6, BEND_FROM = .2, BEND_FULL = 1.6, BEND_HOLD = 320, BEND_IN = 170, BEND_OUT = 280, BEND_ZOOM = .12;
   const WHEEL_T = 100, DRIFT = .015, HOVER_HOLD = 3000, REVEAL_SPREAD = 2400;
@@ -30,7 +34,7 @@
     eio = t => { t = cl(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
 
   // ---------- cards ----------
-  const meta = await fetch("/assets/world/cards.json").then(r => r.json());
+  const meta = await fetch("/assets/world/cards.json" + WORLD_V).then(r => r.json());
   const AS = meta.size;
   let SW = 0, SH = 0, U = 256, G = 26, WIDE = 440, phone = false, mid = false, dpr = 1;
   let RX0 = 1200, RY0 = 2000, PP = 1100, TOPM = 90, BOTM = 80;
@@ -40,7 +44,7 @@
     else if (mid) { U = Math.round(SW * .25); G = 18; WIDE = Math.round(U * 1.72); }
     else { U = Math.round(Math.max(240, Math.min(370, SW * .178))); G = SW > 1700 ? 30 : 26; WIDE = Math.round(U * 1.72); }
     RX0 = Math.max(520, SW * .86); RY0 = Math.max(1400, SH * 2.4); PP = Math.max(900, SW * .8);
-    const top = document.querySelector(".top"); TOPM = Math.round(top ? top.getBoundingClientRect().bottom : 70) + 16;
+    const top = document.querySelector(".top,.hdr"); TOPM = Math.round(top ? top.getBoundingClientRect().bottom : 70) + 16;
     const tab = document.querySelector(".tabbar"); BOTM = (tab && tab.offsetHeight ? tab.offsetHeight : 0) + 70;
   }
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -207,15 +211,15 @@ void main(){
     const an = gl.getExtension("EXT_texture_filter_anisotropic"); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8);
     res(); }; im.onerror = res; im.src = src; });
   sizes();
-  await loadTex("/assets/world/atlas-s.jpg");
-  if (innerWidth > 700) loadTex("/assets/world/atlas.jpg");
+  await loadTex("/assets/world/atlas-s.webp" + WORLD_V);
+  if (innerWidth > 700) loadTex("/assets/world/atlas.webp" + WORLD_V);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.enable(gl.CULL_FACE); gl.frontFace(gl.CW);
 
   // ---------- state ----------
   let px = 0, py = 0, vx = 0, vy = 0, tgt = null, wgl = null, lpx = NaN, lpy = NaN;
   let bend = 0, bMid = 0, bHold = 0, bAt = 0, lastIn = performance.now(), hovAt = -1e9, driftK = 0;
-  let mode = HOME && !reduce ? "intro" : "wall";   // intro | zoom | wall | exit
+  let mode = HOME && (!reduce || FLOW) ? "intro" : "wall";   // intro | zoom | wall | exit
   let IW = null, SM = 1, GLk = 0, GLy = 0, GLR = 1, pop = 1, revAt = -1, revBase = .6;
   let t0 = 0, zoomAt = 0, z0 = null, off = 0, tilt = 1, oyB = 0, exitEnd = 0, exitFrom = null, lastNow = 0;
 
@@ -226,7 +230,7 @@ void main(){
     layout(); px = LAY.ox0 + ox; py = LAY.oy0 + oy; tgt = null;
   }
   resize(); px = LAY.ox0; py = LAY.oy0; oyB = LAY.oy0;
-  let rsT = 0; addEventListener("resize", () => { clearTimeout(rsT); rsT = setTimeout(() => { const keep = oyB - LAY.oy0; resize(); oyB = LAY.oy0 + keep; }, 120); });
+  let rsT = 0; addEventListener("resize", () => { clearTimeout(rsT); rsT = setTimeout(() => { if (host.clientWidth === SW && host.clientHeight === SH && Math.min(devicePixelRatio || 1, 2) === dpr) return; const keep = oyB - LAY.oy0; resize(); oyB = LAY.oy0 + keep; }, 120); });
   if (mode === "wall") { B.add("in-world"); revAt = performance.now(); revBase = HOME ? .1 : .6; }
   else { B.add("world-intro-on"); t0 = performance.now(); }
 
@@ -237,6 +241,18 @@ void main(){
     return { W, H, R, P: R * 4, top, y };
   };
   const TV = () => INTRO_TURN * SW / INTRO_SM;
+  let sink = 0, sY = 0, shown = true, inFoot = false, summon = 0, fTop = 0, blank = false;   // summon: the globe was called up over the middle of the page
+  function flow() {
+    if (!FLOW) return;
+    sY = scrollY; const f = foot ? foot.getBoundingClientRect().top : 1e9;
+    if (summon) { inFoot = false; shown = true; sink = (1 - eo((performance.now() - summon) / 650)) * SH * .55; }
+    else if (f < SH) { inFoot = true; shown = true;
+      const g0 = gap ? gap.getBoundingClientRect().top - f + 14 : 0;
+      sink = f >= 0 ? f * .55 : Math.max(f, Math.min(0, 84 - g0)); }   // past the ending (small screens): the globe goes up with it, then waits under the header, behind the see-through footer
+    else { inFoot = false; shown = !FOOT_ONLY && sY < SH * 1.05; sink = -sY * .55; }
+    fTop = inFoot && gap ? gap.getBoundingClientRect().top - f + 14 : 0;   // in the ending the globe starts right under the buttons   // the globe rises a little as the page slides over it
+    B.toggle("globe-foot", inFoot); B.toggle("globe-past", inFoot && f < -30);   // globe-past: the ending is scrolling out under the header
+  }
 
   // ---------- draw ----------
   function draw(now) {
@@ -269,14 +285,14 @@ void main(){
 
   // ---------- intro and zoom (the reference's timing) ----------
   function introFrame(now, dt) {
-    const { H, R, P, top, y } = geo(), a = now - t0 - INTRO_RISE;
+    const g = geo(), { H, R, P, y } = g, top = fTop || g.top, a = now - t0 - INTRO_RISE;
     if (a < 0) { IW = { R, P, oy: H * 3, z: 1.25, t: INTRO_LEAN }; SM = INTRO_SM; pop = 0; if (intro) { intro.style.opacity = 0; intro.style.transform = `translateY(${(y + H).toFixed(1)}px)`; } return; }
-    const r = eo(a / INTRO_RISE_D), dn = (H + 40 - top) * (1 - r), lift = top + dn - H / 2 + R;
-    GLy = top + dn; GLR = R; GLk = 1; SM = INTRO_SM;
+    const r = eo(a / INTRO_RISE_D), dn = (H + 40 - top) * (1 - r), lift = top + dn - H / 2 + R + sink;
+    GLy = top + dn + sink; GLR = R; GLk = 1; SM = INTRO_SM;
     IW = { R, P, oy: lift, z: 1.25, t: INTRO_LEAN };
     pop = reduce ? 1 : a < 1300 ? cl(a / 1300) : 1;
     const back = exitEnd ? eo((now - exitEnd) / 600) : 1;
-    if (intro) { intro.style.opacity = Math.min(eo((a - 250) / 700), back); intro.style.transform = `translateY(${(y + dn).toFixed(1)}px)`; }
+    if (intro) { intro.style.opacity = inFoot || summon ? 0 : Math.min(eo((a - 250) / 700), back) * Math.max(0, 1 - sY / (H * .42)); intro.style.transform = `translateY(${(y + dn - sY).toFixed(1)}px)`; intro.style.visibility = inFoot || summon ? "hidden" : ""; }
     const k = exitEnd ? 0 : Math.exp(-a / 650), ramp = exitEnd ? eo((now - exitEnd) / 900) : 1;
     if (!reduce) off += (TV() * ramp + INTRO_WHIRL * SW / INTRO_SM / .65 * k) * dt / 1000;
     tilt = .2 + .8 * k;
@@ -296,16 +312,18 @@ void main(){
     if (p >= 1) { IW = null; SM = 1; GLk = 0; px = z0.lx; py = oyB; mode = "wall"; B.remove("world-moving"); lastIn = now; }
   }
   function exitFrame(now) {
-    const { H, R, P, top } = geo(), p = 1 - Math.min(1, (now - zoomAt) / EXIT_ZOOM), lift = top - H / 2 + R;
-    GLy = top; GLR = R;
-    const q = zoomGeom(p, R, P, 0, lift, .2, 0, exitFrom);
+    flow(); const g = geo(), { H, R, P } = g, top = fTop || g.top, p = 1 - Math.min(1, (now - zoomAt) / EXIT_ZOOM), lift = top - H / 2 + R + sink;
+    GLy = top + sink; GLR = R;
+    const q = zoomGeom(p, R, P, exitFrom.d, lift, .2, 0, exitFrom);   // d: the wall spins back the other way as it rolls up
     px = q.x; py = q.y;
-    if (p <= 0) { mode = "intro"; exitEnd = now; off = px - LAY.ox0; oyB = exitFrom.y; t0 = now - INTRO_RISE - INTRO_RISE_D - 4000; B.remove("world-moving", "in-world"); B.add("world-intro-on"); }
+    if (p <= 0) { mode = "intro"; exitEnd = now; off = px - LAY.ox0; oyB = exitFrom.y; t0 = now - INTRO_RISE - INTRO_RISE_D - 4000; B.remove("world-moving", "in-world"); B.add("world-intro-on");
+      if (summon) { B.add("world-out"); setTimeout(() => { summon = 0; B.remove("world-summon", "world-out"); }, 520); } }
   }
   function enter() {
-    if (mode !== "intro") return false;
+    if (mode !== "intro" || B.contains("world-out")) return false;
     const now = performance.now();
     if (!exitEnd && now - t0 < INTRO_RISE + 900) return false;
+    if (FLOW && !summon) { flow(); if (!shown) { summon = now; B.add("world-summon"); setTimeout(enter, 430); return true; } }   // mid-page: the globe rises over the page first
     const PW = LAY.PW, m = ((off % PW) + PW) % PW; let d = PW - m; if (d < SW * .35) d += PW;
     z0 = { d, lift: IW.oy, tilt, v: TV() * INTRO_ZOOM / 1000 / 2, lx: LAY.ox0 + off + d };
     zoomAt = now; mode = "zoom"; exitEnd = 0; vx = vy = 0; wgl = tgt = null;
@@ -319,7 +337,7 @@ void main(){
     if (!HOME) { window.studioGo ? window.studioGo("/") : (location.href = "/"); return; }
     if (mode !== "wall") return;
     closeQuick(true); if (band >= 0) setBand(-1);
-    exitFrom = { x: px, y: py }; zoomAt = performance.now(); mode = "exit"; vx = vy = 0; wgl = tgt = null; bend = bMid = bHold = 0;
+    exitFrom = { x: px, y: py, d: Math.max(LAY.PW * .55, SW * .5) }; zoomAt = performance.now(); mode = "exit"; vx = vy = 0; wgl = tgt = null; bend = bMid = bHold = 0;
     B.add("world-moving");
     if (!fromPop && history.state?.world) history.back();
   }
@@ -327,7 +345,14 @@ void main(){
   // ---------- the loop ----------
   function loop(now) {
     const dt = Math.min(50, Math.max(1, now - (lastNow || now - 16))), f = dt / 16.67;
-    if (mode === "intro") introFrame(now, dt);
+    if (mode === "intro") {
+      flow();
+      if (FLOW && !shown) {
+        if (FOOT_ONLY && !blank) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); blank = true; }   // leave nothing of the globe behind the page
+        lastNow = now; requestAnimationFrame(loop); return; }
+      blank = false;   // covered by the page: nothing to draw
+      introFrame(now, dt);
+    }
     else if (mode === "zoom") zoomFrame(now);
     else if (mode === "exit") exitFrame(now);
     else if (!drag?.cap) {
@@ -391,7 +416,7 @@ void main(){
   const up = () => { if (!drag) return; if (drag.t && performance.now() - drag.t > 90) vx = vy = 0; drag = null; host.classList.remove("dragging"); };
   addEventListener("pointerup", up); addEventListener("pointercancel", up);
   canvas.addEventListener("pointerleave", () => setHover(-1));
-  canvas.addEventListener("click", e => { if (moved > 5 || mode !== "wall") return; const hit = pick(e.clientX, e.clientY); if (hit) openQuick(hit.c.slug); });
+  canvas.addEventListener("click", e => { if (FLOW && mode === "intro") { enter(); return; } if (moved > 5 || mode !== "wall") return; const hit = pick(e.clientX, e.clientY); if (hit) openQuick(hit.c.slug); });
   addEventListener("wheel", e => {
     if (e.target.closest?.(".quick,.filter-pop") || !B.contains("in-world")) return;
     e.preventDefault(); if (mode !== "wall") return;
@@ -400,7 +425,7 @@ void main(){
     g.x += (e.deltaX + (e.shiftKey ? e.deltaY : 0)) * k; if (!e.shiftKey) g.y += e.deltaY * k; lastIn = performance.now();
   }, { passive: false });
   // on the intro: scroll down, swipe up or Space / Enter / ↓ goes in
-  { let wh = 0, wt = 0, ty = null;
+  if (!FLOW) { let wh = 0, wt = 0, ty = null;
     host.addEventListener("wheel", e => { if (mode !== "intro") return; e.preventDefault(); const n = performance.now(); if (n - wt > 250) wh = 0; wt = n; wh = Math.max(0, wh + e.deltaY); if (wh >= 30 && enter()) wh = 0; }, { passive: false });
     host.addEventListener("pointerdown", e => { if (mode === "intro") ty = e.clientY; });
     addEventListener("pointerup", () => { ty = null; });
@@ -409,9 +434,16 @@ void main(){
     addEventListener("keydown", e => { if (mode !== "intro" || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.("input,textarea,.top a,.top button,.tabbar a")) return; if ([" ", "Enter", "ArrowDown", "PageDown"].includes(e.key)) { e.preventDefault(); enter(); } }, true);
   }
   enterBtn?.addEventListener("click", enter);
+  if (FLOW) document.addEventListener("click", e => {            // every Showroom link on this page opens the wall the same way
+    const a = e.target.closest?.("[data-showroom]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); let n = 0;
+    const go = () => { if (!enter() && mode === "intro" && !B.contains("world-out") && n++ < 30) setTimeout(go, 150); };   // too early: the globe is still rising, try again
+    go();
+  });
   $("[data-exit]")?.addEventListener("click", () => exit());
   addEventListener("keydown", e => {
-    if (e.key === "Escape") { if (qOpen) closeQuick(); else if (pop0 && !pop0.hidden) pop0.hidden = true; else exit(); return; }
+    if (FLOW && B.contains("in-world") && [" ", "PageDown", "PageUp", "Home", "End"].includes(e.key) && !e.target.closest?.("input,textarea,button,a")) e.preventDefault();
+    if (e.key === "Escape") { if (FLOW && mode === "intro") return; if (qOpen) closeQuick(); else if (pop0 && !pop0.hidden) pop0.hidden = true; else exit(); return; }
     if (mode !== "wall" || e.target.closest?.("input,textarea")) return;
     const st = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (st) { e.preventDefault(); const b = tgt || [px, py]; tgt = [b[0] + st[0] * (U + G), b[1] + st[1] * Math.round(U * .75)]; lastIn = performance.now(); }
@@ -420,7 +452,7 @@ void main(){
     if (qOpen && !e.state?.q) { closeQuick(true); return; }
     if (mode === "wall" && HOME && !e.state?.world && !e.state?.q) exit(true);
   });
-  if (HOME && location.hash) history.replaceState(null, "", location.pathname);
+  if (HOME && location.hash && !(FLOW && document.getElementById(location.hash.slice(1)))) history.replaceState(null, "", location.pathname);
 
   // which card is under a screen point (flat wall; close enough while it bends)
   function pick(sx, sy) {

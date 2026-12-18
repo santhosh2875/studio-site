@@ -25,3 +25,20 @@ Motion copies the reference playground's own numbers:
 - GitHub Pages for works with no live link yet (only with the owner's yes).
 - Publishing this site online (only with the owner's yes).
 
+## The look (v2), 18 Dec 2026
+
+Every page uses the same look. One builder, `tools/studio/build.py`, writes all pages from `works.json`.
+
+- Name on the site: **Santhosh**. WhatsApp number and email are in `works.json` (`site.whatsapp`, `site.email`).
+- Type, as on the 25 Chalets site: Barlow Condensed (headlines, labels, buttons), Instrument Serif italic (one accent word per headline), Jost Light (text). Warm black `#0f0f0e`, cream `#f2eee7`, amber `#ffb547` (on cream `#b5650c`).
+- Sections run the full width. They flip dark / light and the header follows (`data-tone`).
+- Files: `assets/v2.css` (the look), `assets/site.js` (clips, planner, page change), `assets/home.js` (effects on every page plus the home sections), `assets/world.js` (globe and wall), `assets/views.js` (Showroom views), `assets/case.js` (live demo box).
+- Seven services, in `MAKES` in build.py: Website Design, Website Development, E-commerce, Interactive & 3D, Brand Kits & Identity, Apps & SaaS, AI & Automation. The home list and the Services page both read from it.
+- Screenshots are never cropped. `scene()` puts the desktop screenshot whole in a browser frame (`.bw`), the phone screenshot in a phone frame (`.ph`) and three more projects beside them.
+- Home: globe, services (list + sticky stage), two moving rows of the work, compare slider, Nimbus floor picker, three rules, four steps, questions, footer globe.
+- The globe is the top of the home page: `<section class="world" data-flow>` stays fixed behind the page. Enter, a click on the globe and every link marked `data-showroom` open the wall with the same zoom; Exit plays it backwards.
+- Other pages: `/services/`, `/about/`, `/contact/`, `/free/` (covers in `assets/free/`, made from page 1 of each PDF), `/work/` (wall, feed, list) and one page per project.
+- Every page ends the same way (`ending()` in build.py): the ask, the globe behind it, then the footer block (`fblock()`: contact, services, pages) sliding up over the globe. The footer has no solid background: `.fblock::before` dims and softly blurs the globe behind the words. On pages other than home the globe section has `data-foot-only` and `data-lazy`; `site.js` loads `world.js` late, so the page opens fast. On screens under 800px high or 900px wide the ending scrolls normally instead of pinning.
+- Logo: the SK monogram from `brand/`. The header and footer use the inline copy `tools/studio/brand_inline.svg` (S and name take the text colour, K is amber); `assets/mark.svg` is the round tab icon and `assets/icon-180.png` the phone home-screen icon. Rebuild all of them with `tools/brand/make_logo.py`.
+- Page change: a cream panel with the name comes down, then lifts off the new page (`.wipe`, in site.js).
+- In `works.json`, `"hide": true` keeps a work off the whole site (Saltmarsh) and `"globe": false` keeps it off the globe and wall (Marea, Zariya). After changing these run `make_atlas.py`, then `build.py`.
