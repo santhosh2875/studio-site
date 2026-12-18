@@ -1,5 +1,5 @@
 // Every page: header tone, how things arrive, numbers that count up, words that fill in, the steps line, the questions.
-// Home page also: the services stage, the work rows, the compare slider and the Nimbus floor picker.
+// Home page also: the service cards, the work rows, the compare switch and the Nimbus floor picker.
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const root = document.documentElement, B = document.body, cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -24,8 +24,7 @@
   });
 
   // ---------- arrive on scroll ----------
-  $$(".svc-item").forEach((li, i) => { li.setAttribute("data-rv", ""); li.style.setProperty("--d", i * 60 + "ms"); });
-  $$(".sec-head,.roll-head,.foot2-top,.foot3-top,.faq-side,.try-top,.phead .wrap,.sv-text,.price-grid,.plan>div").forEach(h => $$("[data-rv]", h).forEach((e, i) => e.style.setProperty("--d", 120 + i * 90 + "ms")));
+  $$(".sec-head,.roll-head,.foot2-top,.foot3-top,.faq-side,.try-top,.cmp-text,.phead .wrap,.sv-text,.price-grid,.plan>div").forEach(h => $$("[data-rv]", h).forEach((e, i) => e.style.setProperty("--d", 120 + i * 90 + "ms")));
   const rv = $$("[data-rv],[data-split],[data-wipe]");
   if (reduce || !IO) rv.forEach(e => e.classList.add("in"));
   else {
@@ -53,32 +52,22 @@
     return { p, w: $$(".w", p) };
   });
 
-  // ---------- what we make: the list drives the stage ----------
-  const svc = $("[data-svc]"); let svcScroll = () => {};
-  if (svc) {
-    const items = $$(".svc-item", svc), stages = $$(".stg", svc), stageEl = $(".svc-stage", svc);
-    let cur = -1, seen = false, lock = 0;
-    const set = (i, user) => {
-      if (user) lock = performance.now() + 1100;
-      if (i === cur) return; cur = i;
-      items.forEach((li, k) => { li.classList.toggle("on", k === i); $(".svc-head", li).setAttribute("aria-expanded", k === i); });
-      stages.forEach((s, k) => { s.classList.toggle("on", k === i); const v = $("video", s); if (v) { if (k === i && seen) v.play().catch(() => {}); else v.pause(); } });
-    };
-    items.forEach((li, i) => {
-      $(".svc-head", li).addEventListener("click", () => set(i, true));
-      li.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") set(i, true); });
-    });
-    if (IO) new IntersectionObserver(es => { seen = es[0].isIntersecting; const v = stages[cur] && $("video", stages[cur]); if (v) { if (seen) v.play().catch(() => {}); else v.pause(); } }, { threshold: .2 }).observe(stageEl);
-    else seen = true;
-    // while scrolling, the row that reaches the reading line becomes the open one
-    svcScroll = H => {
-      if (performance.now() < lock) return;
-      const r = svc.getBoundingClientRect(); if (r.bottom < 0 || r.top > H) return;
-      const phone = innerWidth <= 900, line = phone ? stageEl.getBoundingClientRect().bottom + 70 : H * .44;
-      let pick = 0; items.forEach((li, i) => { if (li.getBoundingClientRect().top <= line) pick = i; });
-      set(pick, false);
-    };
-    set(0, false);
+  // ---------- services: the cards move only while they are on screen ----------
+  const cards = $("[data-cards]");
+  if (cards) {
+    if (IO) new IntersectionObserver(es => cards.classList.toggle("play", es[0].isIntersecting), { rootMargin: "60px" }).observe(cards);
+    else cards.classList.add("play");
+    // the box of projects leans towards the mouse
+    const tilt = $(".cube-tilt", cards), box = tilt && tilt.closest(".sc");
+    if (box && !reduce) {
+      box.addEventListener("pointermove", e => {
+        if (e.pointerType !== "mouse") return;
+        const r = box.getBoundingClientRect();
+        tilt.style.setProperty("--my", (((e.clientX - r.left) / r.width - .5) * 110).toFixed(1) + "deg");
+        tilt.style.setProperty("--mx", (((e.clientY - r.top) / r.height - .5) * -26).toFixed(1) + "deg");
+      });
+      box.addEventListener("pointerleave", () => { tilt.style.removeProperty("--my"); tilt.style.removeProperty("--mx"); });
+    }
   }
 
   // ---------- scroll work, once a frame ----------
@@ -93,7 +82,6 @@
     if (!B.classList.contains("in-world") && !B.classList.contains("world-summon"))
       for (const s of tones) { const r = s.getBoundingClientRect(); if (r.top <= 38 && r.bottom > 38) tone = s.dataset.tone; }   // sheets overlap: the later one is on top
     if (root.dataset.tone !== tone) root.dataset.tone = tone;
-    svcScroll(H);
     for (const f of fills) {
       const r = f.p.getBoundingClientRect(); if (r.bottom < -40 || r.top > H + 40) continue;
       const p = reduce ? 1 : cl((H * .86 - r.top) / (H * .42 + r.height)), n = Math.round(p * f.w.length);
@@ -124,35 +112,52 @@
   addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); onScroll();
   new MutationObserver(ask).observe(B, { attributes: true, attributeFilter: ["class"] });
 
-  // ---------- same building, two websites ----------
+  // ---------- same building, two websites: drag the line on a big screen, tap to switch on a phone ----------
   const cmp = $("[data-cmp]");
   if (cmp) {
-    const input = $("input", cmp); let touched = false, down = false;
-    const set = v => cmp.style.setProperty("--x", cl(v, 0, 100) + "%");
+    const input = $("input", cmp), picks = $$("[data-cmp-to]"), says = $$(".cmp-say p"), tap = matchMedia("(max-width:900px)");
+    let touched = false, down = false, x = 50, raf = 0;
+    const set = v => {
+      x = cl(v, 0, 100); cmp.style.setProperty("--x", x + "%"); input.value = x;
+      const usual = x > 50;
+      picks.forEach(b => { const on = (+b.dataset.cmpTo > 50) === usual; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+      says.forEach(q => q.classList.toggle("on", (q.dataset.k === "usual") === usual));
+    };
+    const go = (to, D = 900) => {
+      cancelAnimationFrame(raf); if (reduce) return set(to);
+      const from = x, t0 = performance.now();
+      const step = now => { const k = cl((now - t0) / D); set(from + (to - from) * (1 - Math.pow(1 - k, 4))); if (k < 1) raf = requestAnimationFrame(step); };
+      raf = requestAnimationFrame(step);
+    };
+    const side = usual => usual ? (tap.matches ? 100 : 86) : (tap.matches ? 0 : 14);
     const at = e => { const r = cmp.getBoundingClientRect(); return (e.clientX - r.left) / r.width * 100; };
-    input.addEventListener("input", () => { touched = true; set(+input.value); });
-    cmp.addEventListener("pointerdown", e => { down = true; touched = true; input.value = at(e); set(at(e)); });
-    addEventListener("pointermove", e => { if (down) { input.value = at(e); set(at(e)); } });
+    picks.forEach(b => b.addEventListener("click", () => { touched = true; go(side(+b.dataset.cmpTo > 50)); }));
+    input.addEventListener("input", () => { touched = true; cancelAnimationFrame(raf); set(+input.value); });
+    cmp.addEventListener("pointerdown", e => { if (tap.matches) return; down = true; touched = true; cancelAnimationFrame(raf); set(at(e)); });
+    cmp.addEventListener("click", () => { if (tap.matches) { touched = true; go(side(x <= 50)); } });
+    addEventListener("pointermove", e => { if (down) set(at(e)); });
     addEventListener("pointerup", () => { down = false; }); addEventListener("pointercancel", () => { down = false; });
-    set(50);
+    tap.addEventListener("change", () => { cancelAnimationFrame(raf); set(tap.matches ? (x > 50 ? 100 : 0) : 50); });
+    set(tap.matches ? 100 : 50);
     if (!reduce && IO) {
       const io = new IntersectionObserver(es => {
         if (!es[0].isIntersecting) return; io.disconnect();
+        if (tap.matches) return void setTimeout(() => { if (!touched) go(0, 1500); }, 1100);     // phone: show the usual one, then wipe to ours
         const t0 = performance.now(), D = 2400;
         const step = now => {            // the line sways once to show it moves
-          if (touched) return; const p = cl((now - t0) / D), x = 50 + Math.sin(p * Math.PI * 2) * 24 * (1 - p * .25);
-          set(x); input.value = x; if (p < 1) requestAnimationFrame(step); else { set(50); input.value = 50; }
+          if (touched) return; const k = cl((now - t0) / D); set(50 + Math.sin(k * Math.PI * 2) * 24 * (1 - k * .25));
+          if (k < 1) requestAnimationFrame(step); else set(50);
         };
         setTimeout(() => requestAnimationFrame(step), 500);
       }, { threshold: .5 });
       io.observe(cmp);
-    }
+    } else if (tap.matches) set(0);
   }
 
   // ---------- try it: pick a floor on the Nimbus tower ----------
   const st = $("[data-try]"), T = window.TRY;
   if (st && T) {
-    const btns = $$(".try-floors button", st), tag = $(".try-tag", st), info = $(".try-info", st), imgs = $$(".try-room img", st);
+    const btns = $$(".try-floors button", st), strip = $(".try-strip", st), pills = $$(".try-strip button", st), tag = $(".try-tag", st), info = $(".try-info", st), imgs = $$(".try-room img", st);
     const sold = new Set(T.sold), held = new Set(T.held), LABEL = { free: "Available", held: "On hold", sold: "Sold" };
     let cur = 0, turn = 0;
     function show(f, user) {
@@ -161,7 +166,10 @@
       const b = btns.find(b => +b.dataset.f === f);
       btns.forEach(x => x.classList.toggle("on", x === b));
       tag.style.left = b.style.left; tag.style.top = `calc(${b.style.top} + ${b.style.height} / 2)`;
-      tag.firstElementChild.textContent = sky ? "Floors 19 and 20" : "Floor " + f;
+      tag.firstElementChild.textContent = sky ? "19\u201320" : f;
+      const pill = pills.find(x => +x.dataset.f === f);
+      pills.forEach(x => { x.classList.toggle("on", x === pill); x.setAttribute("aria-pressed", x === pill); });
+      if (pill && strip.clientWidth) strip.scrollTo({ left: pill.offsetLeft - strip.clientWidth / 2 + pill.offsetWidth / 2, behavior: user && !reduce ? "smooth" : "auto" });
       $(".try-zone", st).textContent = z.name;
       $(".try-floor b", st).textContent = f;
       $(".try-high", st).textContent = Math.round(f * T.fh) + " m above the street";
@@ -174,10 +182,9 @@
       $(".try-roomname", st).textContent = T.roomNames[room];
       if (user) { st.classList.add("used"); info.classList.remove("swap"); void info.offsetWidth; info.classList.add("swap"); }
     }
-    const pick = el => { if (el && el.dataset && el.dataset.f && el.closest(".try-floors")) show(+el.dataset.f, true); };
+    const pick = el => { if (el && el.dataset && el.dataset.f && el.closest(".try-floors,.try-strip")) show(+el.dataset.f, true); };
     st.addEventListener("pointerover", e => { if (e.pointerType === "mouse") pick(e.target); });
     st.addEventListener("click", e => pick(e.target));
-    st.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") pick(document.elementFromPoint(e.clientX, e.clientY)); });   // slide a finger up the tower
     show(12, false);
     if (IO) {
       const io = new IntersectionObserver(es => {

@@ -157,6 +157,19 @@ in vec2 vLocal, vSize; in vec4 vUVr, vImg; in float vA, vBand, vId;
 uniform sampler2D uTex; uniform float uH1, uA1, uH2, uA2, uVig, uGy, uGR, uDpr, uRad; uniform vec2 uScr; out vec4 o;
 float rbox(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
 const vec3 CARD = vec3(25.)/255., BG = vec3(15., 15., 14.)/255.;
+// one card picture. -.8 picks a sharper copy when cards are small; when a card is shown at its own size or larger
+// (the Showroom on a sharp screen) the edges are made a little crisper, so type on the cards stays readable
+vec3 pick(vec2 uv){
+  vec3 c = texture(uTex, uv, -.8).rgb;
+  vec2 ts = 1./vec2(textureSize(uTex, 0)), w = fwidth(uv)/ts;
+  float k = .9*clamp(1.5 - max(w.x, w.y), 0., 1.);
+  if (k > .01) {
+    vec2 s = ts*.8;
+    vec3 b = (textureLod(uTex, uv + vec2(s.x, 0.), 0.).rgb + textureLod(uTex, uv - vec2(s.x, 0.), 0.).rgb + textureLod(uTex, uv + vec2(0., s.y), 0.).rgb + textureLod(uTex, uv - vec2(0., s.y), 0.).rgb)*.25;
+    c = clamp(c + (c - b)*k, 0., 1.);
+  }
+  return c;
+}
 void main(){
   if (vA <= .003) discard;
   vec2 hs = vSize*.5; float d = rbox(vLocal - hs, hs, uRad), aa = max(fwidth(d), .35);
@@ -166,8 +179,8 @@ void main(){
   if (hv > .001 && vImg.z > 0. && f.x > vImg.x && f.x < vImg.x + vImg.z && f.y > vImg.y && f.y < vImg.y + vImg.w) {
     vec2 ic = vImg.xy + vImg.zw*.5, g = ic + (f - ic)/(1. + .04*hv);
     float di = rbox((f - ic)*vSize, vImg.zw*vSize*.5, 6.);
-    c = di > 0. ? CARD : texture(uTex, vUVr.xy + g*vUVr.zw).rgb;
-  } else c = texture(uTex, vUVr.xy + f*vUVr.zw).rgb;
+    c = di > 0. ? CARD : pick(vUVr.xy + g*vUVr.zw);
+  } else c = pick(vUVr.xy + f*vUVr.zw);
   if (uVig > .004) {
     vec2 P = vec2(gl_FragCoord.x/uDpr, uScr.y - gl_FragCoord.y/uDpr), e = P - vec2(uScr.x*.5, uGy + uGR*.1);
     float r0 = .05*uGR, dr = .97*uGR, dy = .4*uGR, A = dy*dy - dr*dr, Bq = e.y*dy + r0*dr, C = dot(e, e) - r0*r0;
@@ -208,11 +221,14 @@ void main(){
   const loadTex = src => new Promise(res => { const im = new Image(); im.decoding = "async"; im.onload = () => {
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
     gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    const an = gl.getExtension("EXT_texture_filter_anisotropic"); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    const an = gl.getExtension("EXT_texture_filter_anisotropic"); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(16, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 8));
     res(); }; im.onerror = res; im.src = src; });
   sizes();
   await loadTex("/assets/world/atlas-s.webp" + WORLD_V);
-  if (innerWidth > 700) loadTex("/assets/world/atlas.webp" + WORLD_V);
+  // the large sheet: at once on big screens; on a phone only when the visitor opens the Showroom, where cards are big enough to need it
+  let bigTex = innerWidth > 700;
+  const needBig = () => { if (bigTex || (navigator.connection && navigator.connection.saveData)) return; bigTex = true; loadTex("/assets/world/atlas.webp" + WORLD_V); };
+  if (bigTex) loadTex("/assets/world/atlas.webp" + WORLD_V);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.enable(gl.CULL_FACE); gl.frontFace(gl.CW);
 
@@ -320,6 +336,7 @@ void main(){
       if (summon) { B.add("world-out"); setTimeout(() => { summon = 0; B.remove("world-summon", "world-out"); }, 520); } }
   }
   function enter() {
+    needBig();
     if (mode !== "intro" || B.contains("world-out")) return false;
     const now = performance.now();
     if (!exitEnd && now - t0 < INTRO_RISE + 900) return false;

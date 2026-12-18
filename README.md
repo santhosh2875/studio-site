@@ -1,6 +1,6 @@
 # Built by Santhosh — studio site
 
-The owner's own showcase site. Static, no framework. Local address: http://localhost:5218 (`python tools/serve.py 5218 studio-site`, or the "studio-site" entry in `.claude/launch.json`).
+The owner's own showcase site. Static, no framework. Local address: http://localhost:5218 (`python tools/serve.py 5218 studio-site`).
 
 ## How it works
 Motion copies the reference playground's own numbers:
@@ -42,6 +42,17 @@ Every page uses the same look. One builder, `tools/studio/build.py`, writes all 
 - Logo: the SK monogram from `brand/`. The header and footer use the inline copy `tools/studio/brand_inline.svg` (S and name take the text colour, K is amber); `assets/mark.svg` is the round tab icon and `assets/icon-180.png` the phone home-screen icon. Rebuild all of them with `tools/brand/make_logo.py`.
 - Page change: a cream panel with the name comes down, then lifts off the new page (`.wipe`, in site.js).
 - In `works.json`, `"hide": true` keeps a work off the whole site (Saltmarsh) and `"globe": false` keeps it off the globe and wall (Marea, Zariya). After changing these run `make_atlas.py`, then `build.py`.
+
+## Home page sections (round 5)
+
+- **Order and tone:** hero (dark), services (dark), showroom rows (light), compare (dark), try it (light), three rules (dark), steps and questions (light), ending (dark). Light is `--cream`.
+- **Under the hero:** on home the first section starts a little below the first screen (`.home2 .hero-space`), so nothing covers the globe when the page opens. Its edge is a thin gold line (`.svc{--rim}`), not a light sheet.
+- **Services:** seven cards in one grid (`CARD` and `DEMO` in build.py, `.sc` and `.dm-*` in v2.css). All cards are one dark tone with thin borders; gold is the only accent. Each card has a small demo made of CSS and real screenshots; they run only while the grid is on screen. On phones the grid has two columns: wide, two halves, wide, two halves, wide. Small phone cards show the demo and the name only.
+- **Section edges:** every `.sheet` starts with a wide arc (`.sheet::before`, sizes `--arc` and `--arcR`). The last light section is cut with the same arc so the dark ending rises into it.
+- **Compare and try-it:** text on one side, picture on the other. On phones compare is a tap switch and try-it has a strip of floor buttons.
+- **Four steps:** on phones the steps are cards that stack (`position:sticky`, `--i` per card).
+- **Not on the site:** no project counts, and no names of the tools we use. `check_site.py` fails the build if a tool name appears. About shows four promises (`PROMISES`) and a band of skills (`SKILLS`).
+- **Globe sharpness:** cards are sampled a little sharper (`pick()` in world.js) and the picture sheets are saved at higher quality (`make_atlas.py`). Phones load the large sheet only when the Showroom is opened.
 
 ## Publishing
 
